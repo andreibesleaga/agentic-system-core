@@ -193,6 +193,14 @@ function normaliseInstants(node, steps, trail, changed) {
   if (utc.dropped) changed.dropped = true;
 }
 
+/**
+ * Is `type` one of the item types of this format? An own name of the type table only:
+ * `constructor`, `__proto__` and the other members of `Object.prototype` are not.
+ */
+function isItemType(type) {
+  return typeof type === 'string' && Object.hasOwn(TYPE_PLURAL, type);
+}
+
 /** Is this path one of the format's reserved documents? */
 function isReserved(path) {
   const name = String(path).split('/').pop();
@@ -728,7 +736,9 @@ function plan(files, options) {
   const landing = opts.existingPaths === undefined || opts.existingPaths === null
     ? null
     : new Map(entries.map((entry) => [entry.path, entry.base.path]));
-  const chosen = entries.map((entry) => decide(entry, landing, schemas, exists));
+  // Built once for the whole import: the paths this import writes.
+  const written = landing === null ? null : new Set(landing.values());
+  const chosen = entries.map((entry) => decide(entry, landing, written, schemas, exists));
 
   const findings = [];
   const writes = [];
@@ -800,7 +810,7 @@ function fileOf(rendered, body) {
  * Choose, for one document, between the base and the improved result (`chooseResult`), with
  * the links of the improved result rewritten against `landing` (null: not rewritten yet).
  */
-function decide(entry, landing, schemas, exists) {
+function decide(entry, landing, written, schemas, exists) {
   const base = entry.base;
   if (entry.baseFile === null) entry.baseFile = fileOf(base, base.body);
   const baseFile = entry.baseFile;
@@ -816,7 +826,6 @@ function decide(entry, landing, schemas, exists) {
   const kinds = [...improved.kinds];
   const findings = [...improved.findings];
   if (landing !== null && improved.path === base.path) {
-    const written = new Set(landing.values());
     const linked = rewriteLinks(body, entry.path, improved.path, landing, written, exists);
     if (linked.rewritten > 0) {
       body = linked.body;
@@ -835,6 +844,6 @@ function decide(entry, landing, schemas, exists) {
 module.exports = {
   FOREIGN_LINK_NAMES,
   FORMAT, RESERVED, TYPE_PLURAL,
-  chooseResult, isReserved, majorMinor, mapFrontmatter, plan, readDocument, sourceFacts, sourceOwned,
+  chooseResult, isItemType, isReserved, majorMinor, mapFrontmatter, plan, readDocument, sourceFacts, sourceOwned,
   toUtcInstant, versionRefusal, versionWarning, versionWarnings,
 };

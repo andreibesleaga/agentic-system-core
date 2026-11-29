@@ -17,6 +17,7 @@ const { createFileSystem } = require('../../src/adapters/node-fs.js');
 const { createClock } = require('../../src/adapters/node-clock.js');
 const exportVerb = require('../../src/application/cli/verbs/export.js');
 const importVerb = require('../../src/application/cli/verbs/import.js');
+const okf = require('../../src/interchange/okf.js');
 const manifest = require('../../src/interchange/export-manifest.js');
 
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -321,4 +322,17 @@ test('AGSC-09-17: the total of bytes read for the check is bounded, and one warn
   assert.match(note[0], /4744 more were not checked/u);
   assert.strictEqual(messages.filter((m) => /differs from the manifest/u.test(m)).length, 256);
   assert.ok(Date.now() - started < 60000, `${Date.now() - started} ms`);
+});
+
+test('a record whose type is a member name of Object.prototype is not taken as an item of this format', () => {
+  const result = exportThenImport('mem0', (folder) => {
+    const file = path.join(folder, 'memories.json');
+    const data = JSON.parse(nodeFs.readFileSync(file, 'utf8'));
+    for (const memory of data.memories) memory.options.metadata.agsc.type = 'constructor';
+    nodeFs.writeFileSync(file, `${JSON.stringify(data, null, 2)}\n`);
+  });
+  const content = path.join(result.target, 'content');
+  const folders = nodeFs.existsSync(content) ? nodeFs.readdirSync(content) : [];
+  assert.deepStrictEqual(folders.filter((name) => !Object.values(okf.TYPE_PLURAL).includes(name)), [],
+    `the import wrote into a folder that is no item type: ${JSON.stringify(folders)}`);
 });

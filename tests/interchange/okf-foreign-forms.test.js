@@ -639,3 +639,25 @@ test('property: every change to a body is a link that 1.1.0\'s item would have h
     }
   }
 });
+
+test('isItemType: an item type is an own name of the type table, never a member of Object.prototype', () => {
+  for (const type of Object.keys(okf.TYPE_PLURAL)) assert.strictEqual(okf.isItemType(type), true, type);
+  for (const name of ['constructor', '__proto__', 'toString', 'hasOwnProperty', 'valueOf', '', 'nothing']) {
+    assert.strictEqual(okf.isItemType(name), false, name);
+  }
+});
+
+test('the plan of an import grows in step with the number of documents (no work per pair of documents)', () => {
+  const HEADER = '---\ntype: concept\nkind: explainer\ntitle: T\ndescription: A page of a large foreign bundle, written for the timing test.\n---\n\nBody.\n';
+  const timeOf = (count) => {
+    const files = Array.from({ length: count }, (_, n) => ({ path: `d${n % 50}/p${n}.md`, text: HEADER }));
+    const started = process.hrtime.bigint();
+    okf.plan(files, { existingPaths: new Set(), itemSchema: ITEM_SCHEMA, operator: 'human:x' });
+    return Number(process.hrtime.bigint() - started) / 1e6;
+  };
+  timeOf(200);
+  const small = timeOf(1000);
+  const large = timeOf(8000);
+  // Eight times the documents: about eight times the work. A set built per document made it sixty-four.
+  assert.ok(large / small < 24, `1000 documents took ${small.toFixed(0)} ms and 8000 took ${large.toFixed(0)} ms`);
+});

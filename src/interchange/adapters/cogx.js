@@ -721,7 +721,7 @@ function plan(files, options) {
     const agsc = trustedAgsc(entry);
     if (isPrimary(agsc)) {
       const type = String(agsc.type);
-      if (okf.TYPE_PLURAL[type] === undefined || !slugs.isValid(String(agsc.slug))) {
+      if (!okf.isItemType(type) || !slugs.isValid(String(agsc.slug))) {
         totals.lines_rejected += 1;
         findings.push(finding('AGSC-E201',
           `${entry.file}:${entry.line}: the record names type ${JSON.stringify(type)} and slug`

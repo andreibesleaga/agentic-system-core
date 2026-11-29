@@ -330,7 +330,7 @@ function lessonOf(text, fm, created, where) {
 /** Why an own record is not used, or `null` when it is trusted. */
 function untrusted(candidate, origins) {
   if (!isItemRecord(candidate.agsc)) return 'it does not decode to an item';
-  if (okf.TYPE_PLURAL[candidate.agsc.type] === undefined || !slugs.isValid(candidate.agsc.slug)) {
+  if (!okf.isItemType(candidate.agsc.type) || !slugs.isValid(candidate.agsc.slug)) {
     return `it names type ${JSON.stringify(String(candidate.agsc.type))} and slug`
       + ` ${JSON.stringify(String(candidate.agsc.slug))}, which are not an item of this format`;
   }

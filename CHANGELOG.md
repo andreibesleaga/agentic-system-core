@@ -16,7 +16,8 @@ project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 A package-only patch. **Specification `1.1.0` is unchanged**: no rule changes, and a Bundle that is
 valid at 1.1.0 builds and exports to the same files as with package 1.1.0. The patch corrects
 `agsc import`. Compared with 1.1.0, `--from okf` writes each item to the same path, with the same
-type, slug, status and links. Its header can differ only by a time respelled in UTC; its body can
+type, slug, status and links (the one exception is a page whose `type` is a name such as
+`constructor`, below). Its header can differ only by a time respelled in UTC; its body can
 differ only by a link that resolved nowhere in 1.1.0. A correction is applied only when it adds no
 fault to the item's own check (the strict reader, the item schema, the nesting and size limits);
 otherwise the item is written as 1.1.0 wrote it and one warning says what was not applied.
@@ -37,12 +38,15 @@ writes nothing and exits 1. Look first with `agsc import … --dry-run`, then im
 - **A link that the import broke is repaired.** Items are written to `content/<type>/<slug>.md`, so
   a link between two pages of the source can stop resolving. Such a link, written as an inline
   Markdown link to a `.md` file (with or without a `#heading`), is rewritten to the place the
-  linked item is written to. A link that resolves from the item's new place, to a file of the
-  import or to a file already in the Bundle, is never touched. Left as written: a link in code or
+  linked item is written to. A link that resolves from the item's new place, to a file of the import or to a file
+  already under `content/`, is never touched. Left as written: a link in code or
   on a line indented by four spaces or a tab, reference-style links, links with a title, encoded
   addresses and links that start at the root of a site. An adapter plugin's import repairs no link.
-- **A `type` named `constructor`, `__proto__` or `toString`** is imported like any unknown type: as
-  a concept, with the type kept in `x-okf-type`. 1.1.0 wrote such a page into an oddly named folder.
+- **A `type` named `constructor`, `__proto__` or `toString`** (any member name of
+  `Object.prototype`) is imported like any unknown type: as a concept, with the type kept in
+  `x-okf-type`. 1.1.0 wrote such a page into an oddly named folder. The importers of the memory
+  tools, `cogx`, `gabbe` and `skills` had the same fault for a record that names such a type as
+  its own; they now treat it as a record that is not an item of this format.
 
 `agsc import --from mem0|letta|zep|csv|basic-memory|claude-code`:
 
