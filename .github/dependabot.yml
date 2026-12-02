@@ -25,6 +25,10 @@ updates:
       # TypeScript 7 is not taken by a bot update (also not inside a group): a move to it is planned work.
       - dependency-name: typescript
         versions: [">=7.0.0"]
+      # A major version of any package is not taken by a bot update either: it is planned work, done
+      # by hand (a test holds `@types/node` at the lowest supported Node line).
+      - dependency-name: '*'
+        update-types: ['version-update:semver-major']
       - dependency-name: n3
     groups:
       npm:
