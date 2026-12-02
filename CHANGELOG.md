@@ -25,6 +25,17 @@ project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   `skills/agentic-system-core/` is unchanged; `tests/docs/agent-skill.test.js` lists the passages
   and keeps the rest of the two copies equal.
 
+### Security
+
+- `fast-xml-parser` 5.12.0 → 5.12.1 for GHSA-7cfw-w2rf-f3jc (quadratic time in the attribute
+  scanner of its validator). The package pins exact versions, so the fixed version needs this
+  change; `fast-xml-builder` 1.3.2 and `xml-naming` 0.3.1 come with it in the lock file. The
+  engine reads XML with this library in `governance/lint.js` (the SVG allow-list) and
+  `tools/gen-ns`.
+- Development tools only: `minimatch` 11.0.4 → 11.0.9 through `overrides`, for
+  GHSA-cf2h-pxjq-68xw, GHSA-c859-jr93-m5j4 and GHSA-hqmv-qgp3-jx75 (all fixed in 11.0.8). The
+  linters reach it; the published package does not contain it.
+
 ## [1.1.0] - 2026-11-13
 
 A MINOR release of the specification and the packages. **Specification `1.1.0`** adds keys, values,
