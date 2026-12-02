@@ -487,3 +487,14 @@ test('dependabot proposes monthly, grouped updates of the pinned actions and the
     assert.deepStrictEqual(groups[0].patterns, ['*'], `${name}: the group takes every update`);
   }
 });
+
+// What the bot must not propose is decided by hand: a major version of any package, TypeScript 7
+// in any form, and any move of n3 (its pin is compared byte for byte by tests/knowledge/turtle.test.js).
+test('dependabot leaves three things to a person: a major version, TypeScript 7, and n3', () => {
+  const npm = load(DEPENDABOT).updates.find((u) => u['package-ecosystem'] === 'npm');
+  const rules = Object.fromEntries(npm.ignore.map((rule) => [rule['dependency-name'], rule]));
+  assert.deepStrictEqual(Object.keys(rules).sort(), ['*', 'n3', 'typescript']);
+  assert.deepStrictEqual(rules['*'], { 'dependency-name': '*', 'update-types': ['version-update:semver-major'] });
+  assert.deepStrictEqual(rules.typescript, { 'dependency-name': 'typescript', versions: ['>=7.0.0'] });
+  assert.deepStrictEqual(rules.n3, { 'dependency-name': 'n3' }, 'n3: every update is ignored');
+});
