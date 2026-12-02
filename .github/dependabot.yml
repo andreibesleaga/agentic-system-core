@@ -22,6 +22,9 @@ updates:
     # and tests/knowledge/turtle.test.js checks the pin. Move it by hand, with a
     # byte comparison of every graph vector.
     ignore:
+      # TypeScript 7 is not taken by a bot update (also not inside a group): a move to it is planned work.
+      - dependency-name: typescript
+        versions: [">=7.0.0"]
       - dependency-name: n3
     groups:
       npm:
