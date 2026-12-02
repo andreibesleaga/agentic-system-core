@@ -608,7 +608,7 @@ function plan(input, options) {
       const record = decodeRecord(m[1]);
       const line = text.slice(0, m.index).split('\n').length;
       marked.add(path);
-      if (record === null || okf.TYPE_PLURAL[record.type] === undefined || !slugs.isValid(record.slug)) {
+      if (record === null || !okf.isItemType(record.type) || !slugs.isValid(record.slug)) {
         totals.records_rejected += 1;
         findings.push(finding('AGSC-E201', `${path}:${line}: an agsc-item line does not decode to an item;`
           + ' skipped', { file: path, line, severity: 'warn' }));
