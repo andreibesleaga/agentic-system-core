@@ -67,6 +67,10 @@ The manifest check, for every importer that makes it:
   checked, and a warning says so beyond that; a listed path that is not a regular file (a directory, a named pipe) is reported and
   never opened; a listed path that is not in normal form (a `..` segment, a leading `/`) is counted
   and not read. 1.1.0 reported each such path as absent.
+- A listed file is hashed over its raw bytes, whatever they are, up to the 256 MiB budget. 1.1.0 read
+  each listed file as UTF-8 text with the 1 MiB input cap, so a file that was not valid UTF-8, or was
+  larger than 1 MiB, was reported as absent and its digest was never compared; it is now compared, and
+  a difference is reported as a difference.
 - A listed path is printed with control characters shown as escapes and cut at 200 characters. An
   ordinary path prints as before.
 
@@ -116,9 +120,10 @@ The manifest check, for every importer that makes it:
   change; `fast-xml-builder` 1.3.2 and `xml-naming` 0.3.1 come with it in the lock file. The
   engine reads XML with this library in `governance/lint.js` (the SVG allow-list) and
   `tools/gen-ns`.
-- Development tools only: `minimatch` 11.0.4 → 11.0.9 through `overrides`, for
-  GHSA-cf2h-pxjq-68xw, GHSA-c859-jr93-m5j4 and GHSA-hqmv-qgp3-jx75 (all fixed in 11.0.8). The
-  linters reach it; the published package does not contain it.
+- Development tools only: `minimatch` 11.0.4 → 11.0.10 through `overrides`, for
+  GHSA-cf2h-pxjq-68xw, GHSA-c859-jr93-m5j4 and GHSA-hqmv-qgp3-jx75 (all fixed in 11.0.8) and for
+  GHSA-3924-r96c-gp9w (11.0.6 to 11.0.9, fixed in 11.0.10). The linters reach it; the published
+  package does not contain it.
 
 ## [1.1.0] - 2026-11-13
 

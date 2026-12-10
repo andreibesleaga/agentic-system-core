@@ -585,13 +585,25 @@ function checkManifestText(fs, text, base, writes) {
       continue;
     }
     total += size;
-    const bytes = readRegular(fs, listed);
-    files.set(listed, typeof bytes === 'string' ? exportManifest.contentDigest(bytes) : bytes);
+    files.set(listed, digestOfListed(fs, listed));
   }
   return exportManifest.check(text, {
     files,
     itemIris: writes === null ? undefined : exportManifest.irisOfWrites(writes, base),
   });
+}
+
+/**
+ * The `content_digest` of one listed file, over its raw bytes (any bytes, up to the budget of the
+ * check): `null` when it is absent or cannot be read, `NOT_A_FILE` when it is no regular file.
+ */
+function digestOfListed(fs, name) {
+  try {
+    if (!fs.stat(name).isFile()) return exportManifest.NOT_A_FILE;
+    return exportManifest.contentDigest(fs.readBytes(name, exportManifest.MAX_CHECKED_BYTES));
+  } catch (e) {
+    return null;
+  }
 }
 
 /**

@@ -11,6 +11,7 @@ const assert = require('node:assert');
 const nodeFs = require('node:fs');
 const os = require('node:os');
 const { spawnSync } = require('node:child_process');
+const { createHash } = require('node:crypto');
 const path = require('node:path');
 
 const { createFileSystem } = require('../../src/adapters/node-fs.js');
@@ -179,6 +180,33 @@ test('AGSC-09-17: a listed directory is reported and never read', () => {
   const messages = manifestWarnings(result).map((f) => f.message);
   assert.strictEqual(messages.length, 1);
   assert.match(messages[0], /memory is listed and is not a regular file/u);
+});
+
+/** Add a file of `bytes` to the folder and list it in the manifest with `digestOf(bytes)`. */
+function addListed(folder, name, bytes, digestOf) {
+  nodeFs.writeFileSync(path.join(folder, name), bytes);
+  rewriteManifest(folder, (m) => ({ ...m, files: [{ content_digest: digestOf(bytes), path: name }] }));
+}
+// Computed here with node:crypto and not with the code under test, so the two cannot agree by mistake.
+const rawDigest = (bytes) => `sha-256=:${createHash('sha256').update(bytes).digest('base64')}:`;
+
+test('AGSC-09-17: a listed file that is not valid UTF-8 is hashed as bytes, never reported absent', () => {
+  const bytes = Buffer.from([0xff, 0xfe, 0x80, 0x00, 0xc3, 0x28]);
+  const same = manifestWarnings(exportThenImport('claude-code', (f) => addListed(f, 'asset.bin', bytes, rawDigest)));
+  assert.deepStrictEqual(same, []);
+  const changed = manifestWarnings(exportThenImport('claude-code', (f) => addListed(f, 'asset.bin', bytes, () => 'x')));
+  assert.strictEqual(changed.length, 1, JSON.stringify(changed));
+  assert.match(changed[0].message, /asset\.bin differs from the manifest/u);
+  assert.doesNotMatch(changed[0].message, /absent/u);
+});
+
+test('AGSC-09-17: a listed file above the 1 MiB input cap is hashed, never reported absent', () => {
+  const bytes = Buffer.alloc(1536 * 1024, 0x61);
+  const same = manifestWarnings(exportThenImport('claude-code', (f) => addListed(f, 'big.dat', bytes, rawDigest)));
+  assert.deepStrictEqual(same, []);
+  const changed = manifestWarnings(exportThenImport('claude-code', (f) => addListed(f, 'big.dat', bytes, () => 'x')));
+  assert.strictEqual(changed.length, 1, JSON.stringify(changed));
+  assert.match(changed[0].message, /big\.dat differs from the manifest/u);
 });
 
 const HAS_MKFIFO = process.platform !== 'win32' && spawnSync('mkfifo', ['--version']).error === undefined;

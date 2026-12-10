@@ -13,6 +13,8 @@
 /**
  * @typedef {object} FileSystem
  * @property {(path: string, encoding?: string) => (Buffer|string)} readFile
+ * @property {(path: string, maxBytes?: number) => Buffer} readBytes   the raw bytes of a file under the
+ *   given cap (default: the port's own); for a caller that hashes a file, not one that parses it
  * @property {(path: string, data: (Buffer|string)) => void} writeFile
  * @property {(path: string) => string[]} readdir   entries, code-point sorted (AGSC-01-15)
  * @property {(path: string) => ({size: number, isDirectory: () => boolean, isFile: () => boolean})} stat

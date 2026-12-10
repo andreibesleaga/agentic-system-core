@@ -39,9 +39,9 @@ const { finding } = require('../knowledge/validate.js');
 /** The file `export --manifest` adds to the export root. */
 const FILE = 'export-manifest.json';
 
-/** `sha-256=:<base64>:` over the UTF-8 bytes of a file (RFC 9530). */
+/** `sha-256=:<base64>:` over the bytes of a file (RFC 9530); a string is taken as its UTF-8 bytes. */
 function contentDigest(text) {
-  return sha256Field(String(text));
+  return sha256Field(Buffer.isBuffer(text) ? text : String(text));
 }
 
 /** The lowercase-hex SHA-256 of the JCS form of the item IRIs in code-point order. */

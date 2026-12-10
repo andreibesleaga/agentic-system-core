@@ -170,6 +170,23 @@ function createFileSystem(root, options = {}) {
         throw new FsError('AGSC-E108', `${p} is not valid UTF-8 (AGSC-01-14)`, String(p));
       }
     },
+    /**
+     * The raw bytes of a file under a cap the caller names (`maxBytes`, else this port's own),
+     * for a caller that hashes a file and so has no use for the 1 MiB input cap. The other
+     * refusals of `readFile` hold: a path outside the root (AGSC-E902), an archive
+     * (AGSC-E903), a file above the cap (AGSC-E904).
+     */
+    readBytes(p, cap = maxBytes) {
+      const target = abs(p);
+      if (ARCHIVE_EXTENSIONS.includes(path.extname(target).toLowerCase())) {
+        throw new FsError('AGSC-E903', `archives are refused: ${p} (AGSC-01-16)`, String(p));
+      }
+      const size = fs.statSync(target).size;
+      if (size > cap) {
+        throw new FsError('AGSC-E904', `${p} is ${size} bytes, above the ${cap}-byte cap (AGSC-01-16)`, String(p));
+      }
+      return fs.readFileSync(target);
+    },
     writeFile(p, data) {
       const target = abs(p);
       makeDir(path.dirname(target));
