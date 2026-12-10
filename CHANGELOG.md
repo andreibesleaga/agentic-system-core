@@ -32,9 +32,10 @@ project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   change; `fast-xml-builder` 1.3.2 and `xml-naming` 0.3.1 come with it in the lock file. The
   engine reads XML with this library in `governance/lint.js` (the SVG allow-list) and
   `tools/gen-ns`.
-- Development tools only: `minimatch` 11.0.4 → 11.0.9 through `overrides`, for
-  GHSA-cf2h-pxjq-68xw, GHSA-c859-jr93-m5j4 and GHSA-hqmv-qgp3-jx75 (all fixed in 11.0.8). The
-  linters reach it; the published package does not contain it.
+- Development tools only: `minimatch` 11.0.4 → 11.0.10 through `overrides`, for
+  GHSA-cf2h-pxjq-68xw, GHSA-c859-jr93-m5j4 and GHSA-hqmv-qgp3-jx75 (all fixed in 11.0.8) and for
+  GHSA-3924-r96c-gp9w (11.0.6 to 11.0.9, fixed in 11.0.10). The linters reach it; the published
+  package does not contain it.
 
 ## [1.1.0] - 2026-11-13
 
