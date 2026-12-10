@@ -44,12 +44,13 @@ function* texts(count) {
 test('the e-mail scan finds exactly what the reference pattern finds', () => {
   let positives = 0;
   for (const text of texts(40000)) {
-    const expected = REFERENCE.test(text);
-    if (expected) positives += 1;
-    assert.equal(pii.check({ text }).some((f) => /e-mail/u.test(f.message)), expected, JSON.stringify(text));
     const spans = pii.emailSpans(text).map((s) => text.slice(s.start, s.end));
     const matches = [...text.matchAll(new RegExp(REFERENCE.source, 'gu'))].map((m) => m[0]);
     assert.deepEqual(spans, matches, JSON.stringify(text));
+    // The lint reports a match unless the last label of its domain is made only of digits (a version after `@`).
+    const expected = matches.some((m) => !/\.\d+$/u.test(m));
+    if (expected) positives += 1;
+    assert.equal(pii.check({ text }).some((f) => /e-mail/u.test(f.message)), expected, JSON.stringify(text));
   }
   assert.ok(positives > 500, `the generated set exercises the positive case (${positives})`);
 });

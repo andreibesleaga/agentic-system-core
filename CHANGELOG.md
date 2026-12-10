@@ -15,7 +15,7 @@ project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 A package-only patch. **Specification `1.1.0` is unchanged**: no rule changes, and a Bundle that is
 valid at 1.1.0 builds and exports to the same files as with package 1.1.0. The patch corrects
-`agsc import`. Compared with 1.1.0, `--from okf` writes each item to the same path, with the same
+`agsc import`, and one false report of `agsc lint` (a version after `@`, below). Compared with 1.1.0, `--from okf` writes each item to the same path, with the same
 type, slug, status and links (the one exception is a page whose `type` is a name such as
 `constructor`, below). Its header can differ only by a time respelled in UTC; its body can
 differ only by a link that resolved nowhere in 1.1.0. A correction is applied only when it adds no
@@ -73,6 +73,15 @@ The manifest check, for every importer that makes it:
   a difference is reported as a difference.
 - A listed path is printed with control characters shown as escapes and cut at 200 characters. An
   ordinary path prints as before.
+
+`agsc lint`:
+
+- A version after `@` is no longer reported as an e-mail address (`AGSC-E404`): `npm install pkg@1.2.3`,
+  `…/tool.git@v1.2.0`. A match of the address pattern whose last label is made only of digits is not
+  reported, because no domain name ends in such a label. An address is reported as before, also
+  beside a version, and `pkg@1.2.3-beta` still is. The board adapter redacts as before. A reserved
+  example address (`jane@example.com`) is still reported: accepting it changes rule AGSC-08-16, so
+  it waits for the next specification version.
 
 ### Added
 

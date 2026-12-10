@@ -100,6 +100,7 @@ still passes.
 in the UTC form `…Z` and repairs a link between pages that the move to the node's folders
 broke; the six memory-tool importers
 check the digest of each file that `export-manifest.json` lists.
+`agsc lint` no longer reports a version after `@` (`pkg@1.2.3`) as an e-mail address.
 It adds `bench/tool-cost.js`, which measures what the ten tools cost an agent in tokens;
 it does not make them cheaper (shortening the tool descriptions would change built
 files, so it waits for the next feature version). It gives the front page of the README
@@ -129,7 +130,9 @@ AGSC-00-20. The aims:
   space; keeping the header of a foreign page that holds an inline map (today the header is
   dropped and the page loses its title and tags; keeping it safely needs a check of the whole
   Bundle before anything is written); link forms the import does not repair (reference-style
-  links, links with a title, encoded addresses, links in an indented list paragraph).
+  links, links with a title, encoded addresses, links in an indented list paragraph);
+  accepting the example addresses that RFC 2606 and RFC 6761 reserve (`jane@example.com`,
+  a name ending in `.test`) in the personal-data check (AGSC-08-16).
 - A "works with" table in which every row has a recorded run.
 - Benchmarks on a corpus that is not the project's own.
 - A few low-cost standards: FAIR Signposting (the 1.1 home page already sends part of
