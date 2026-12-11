@@ -46,6 +46,19 @@ test('archives are refused and the size cap is enforced (AGSC-E903, AGSC-E904)',
   assert.ok(Buffer.isBuffer(port.readFile('small.md', null)));
 }));
 
+test('readBytes returns raw bytes under a cap the caller names, and keeps the other refusals', () => sandbox((dir) => {
+  const port = createFileSystem(dir, { maxBytes: 16 });
+  fs.writeFileSync(path.join(dir, 'raw.bin'), Buffer.from([0xff, 0xfe, 0x80]));
+  fs.writeFileSync(path.join(dir, 'big.bin'), 'x'.repeat(64));
+  fs.writeFileSync(path.join(dir, 'a.zip'), 'x');
+  assert.deepStrictEqual([...port.readBytes('raw.bin')], [0xff, 0xfe, 0x80]);
+  assert.strictEqual(port.readBytes('big.bin', 64).length, 64);
+  assert.throws(() => port.readBytes('big.bin'), (e) => e.code === 'AGSC-E904');
+  assert.throws(() => port.readBytes('big.bin', 63), (e) => e.code === 'AGSC-E904');
+  assert.throws(() => port.readBytes('a.zip', 64), (e) => e.code === 'AGSC-E903');
+  assert.throws(() => port.readBytes('../x'), (e) => e.code === 'AGSC-E902');
+}));
+
 test('discovery order is a code-point sort, never the filesystem\'s (AGSC-01-15)', () => sandbox((dir) => {
   const port = createFileSystem(dir);
   port.mkdirp('content/concepts');

@@ -27,6 +27,20 @@ test('a bare run of digits is not a telephone number', () => {
   }
 });
 
+test('a version after @ is not an e-mail address: its last label is made only of digits', () => {
+  for (const text of ['npm install pkg@1.2.3', 'pip install "git+https://host.example/org/tool.git@v1.2.0"',
+    'the tag is release@2026.12.10.', 'see @scope/pkg@10.0.0-rc.1 and pkg@1.0']) {
+    assert.deepStrictEqual(pii.check({ text }), [], text);
+  }
+});
+
+test('an address beside a version is still AGSC-E404, and so is a domain whose last label has a letter', () => {
+  for (const text of ['install pkg@1.2.3, then write to someone@example.org', 'someone@host.v2', 'someone@1.2.3a',
+    'pkg@1.2.3-beta']) {
+    assert.deepStrictEqual(codes(pii.check({ text })), ['AGSC-E404'], text);
+  }
+});
+
 test('an empty or absent text is silent', () => {
   assert.deepStrictEqual(pii.check({ text: '' }), []);
   assert.deepStrictEqual(pii.check(), []);

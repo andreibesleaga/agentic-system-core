@@ -59,6 +59,20 @@ function emailSpans(text, meter) {
   return spans;
 }
 
+/**
+ * A domain whose last label is made only of digits. No domain name ends so (RFC 3696,
+ * section 2), and what does is a version after `@`: `pkg@1.2.3`, `…/tool.git@v1.2.0`.
+ */
+const NUMERIC_LAST_LABEL = /\.\d+$/u;
+
+/**
+ * Whether a match of `EMAIL` is an address for the lint: its domain can be a domain name.
+ * `emailSpans` itself keeps every match of the pattern, which the board adapter redacts.
+ */
+function isAddress(text, span) {
+  return !NUMERIC_LAST_LABEL.test(text.slice(span.at + 1, span.end));
+}
+
 /** The end of the run of characters the domain of `EMAIL` is made of, from `from`. */
 function domainRun(text, from) {
   let i = from;
@@ -94,7 +108,7 @@ function check(input = {}) {
   const where = input.where ? ` in ${input.where}` : '';
   const base = { file: input.file, slug: input.slug, line: input.line };
   const findings = [];
-  if (emailSpans(text).length > 0) {
+  if (emailSpans(text).some((span) => isAddress(text, span))) {
     findings.push(finding('AGSC-E404',
       `an e-mail address${where}, outside prov and sources[] (AGSC-08-16)`, base));
   }
