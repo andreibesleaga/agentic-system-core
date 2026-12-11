@@ -11,7 +11,7 @@ project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
-## [1.1.1] - 2026-11-29
+## [1.1.1] - 2026-12-11
 
 A package-only patch. **Specification `1.1.0` is unchanged**: no rule changes, and a Bundle that is
 valid at 1.1.0 builds and exports to the same files as with package 1.1.0. The patch corrects
