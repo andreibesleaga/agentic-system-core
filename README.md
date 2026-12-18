@@ -363,6 +363,16 @@ repos:
       - id: agsc-lint
 ```
 
+**Where it is connected today.** The Brief Desk page, https://agenticsystemcore.com/desk/, runs an
+Open Agentic Web agent network that reads and checks passages from this site and two partner networks,
+https://patterns.agenticsystemcore.com/agents/pattern_cards and
+https://standards.agenticsystemcore.com/agents/standards_map; its bridge shares passage search, reading
+with the digest check, and the citation check with any calling site. The MCP server is listed in the MCP
+Registry as `io.github.andreibesleaga/agentic-system-core`. The profile URI
+`https://w3id.org/agentic-system-core/profile/agentic-knowledge` is in the IANA "Profile URIs"
+registry, and the well-known link set is described in the Internet-Draft
+[draft-besleaga-agentic-knowledge-wellknown](https://datatracker.ietf.org/doc/draft-besleaga-agentic-knowledge-wellknown/).
+
 ## How this is made
 
 This work is written and maintained by Andrei N. Besleaga with the help of AI
