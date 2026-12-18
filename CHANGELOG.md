@@ -11,6 +11,12 @@ project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Security
+
+- Development tools only: `semver` 7.8.5 → 7.8.6 through `overrides`, for GHSA-rfgr-cjwv-66j6
+  (7.0.0 to 7.8.5, fixed in 7.8.6). dependency-cruiser and the linters reach it; the published
+  package does not contain it.
+
 ## [1.1.1] - 2026-12-11
 
 A package-only patch. **Specification `1.1.0` is unchanged**: no rule changes, and a Bundle that is
