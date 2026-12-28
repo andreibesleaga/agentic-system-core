@@ -13,6 +13,9 @@ project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Security
 
+- `hono` 4.13.16 → 4.13.28 in `package-lock.json`, for GHSA-fchq-xxfc-3c5m (low, before 4.13.26). The
+  fault is in the AWS Lambda adapters, which the engine does not use; hono arrives through the MCP server
+  package. A fresh install of the package already resolves to a fixed version.
 - Development tools only: `semver` 7.8.5 → 7.8.6 through `overrides`, for GHSA-rfgr-cjwv-66j6
   (7.0.0 to 7.8.5, fixed in 7.8.6). dependency-cruiser and the linters reach it; the published
   package does not contain it.
