@@ -33,7 +33,7 @@ are `examples/plugins/`, one per kind, each with tests.
 | `composition-emitter` | renders a Harness for one runtime | `compose --emit <target>` | AGSC-07-18 |
 | `checker` | validates one normative artefact, standalone | one of the eleven of AGSC-09-90 | AGSC-09-90…92 |
 
-At 1.0, 1.1.0 and 1.1.1 this engine loads a plugin you write for **three** of the kinds,
+At 1.0 and from 1.1.0 to 1.1.2 this engine loads a plugin you write for **three** of the kinds,
 and only from a command-line flag: the memory adapter (`export --to <path>` / `import --from <path>`),
 the composition emitter (`compose --emit <path>`) and the deployment profile (`agsc-host emit <path>`).
 The other five have their registry, their sample under `examples/plugins/` and their
@@ -164,7 +164,7 @@ plugin's own directory, lands inside the Harness or inside `content/` is
 kept when they carry a registered code. `--replace` is admitted for a plugin named
 by a path; a plugin declares no flags of its own at plugin API 1.0. A deployment
 profile is loaded the same way by `agsc-host emit <path>`. The other five kinds are
-selected where §1 says, and none of them is loaded from the command line at 1.0, 1.1.0 or 1.1.1.
+selected where §1 says, and none of them is loaded from the command line at 1.0 or from 1.1.0 to 1.1.2.
 
 ## 5. The stability promise
 

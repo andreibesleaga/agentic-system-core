@@ -251,7 +251,7 @@ module.exports = [
     run(world) {
       const action = fs.readFileSync(path.join(ROOT, 'action.yml'), 'utf8');
       assert.match(action, /^#\s+contents: read\b/mu, 'the action no longer asks for contents: read only');
-      assert.match(action, /node "\$GITHUB_ACTION_PATH\/bin\/agsc\.js" ci \$AGSC_ACTION_ARGS/u);
+      assert.match(action, /node "\$GITHUB_ACTION_PATH\/bin\/agsc\.js" ci \$ACTION_ARGS/u);
       const clone = path.join(world.temp('agsc-acc-clone-'), 'bundle');
       world.git(['clone', '-q', '--no-hardlinks', world.dir, clone]);
       world.state.remote = world.agsc(['ci'], { cwd: clone, offline: true });

@@ -13,10 +13,14 @@
 const test = require('node:test');
 const assert = require('node:assert');
 const nodeFs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
+const { spawnSync } = require('node:child_process');
 const YAML = require('yaml');
 
 const ROOT = path.resolve(__dirname, '..', '..');
+// The step names bash; on Windows the runner's bash and this process disagree about paths.
+const BASH = process.platform !== 'win32' && spawnSync('bash', ['-c', 'exit 0']).status === 0;
 const parse = (file) => YAML.parse(nodeFs.readFileSync(path.join(ROOT, file), 'utf8'));
 
 test('action.yml: a composite action at the repository root', () => {
@@ -52,6 +56,41 @@ test('action.yml: least privilege — pinned actions, no token, no secret, no in
   }
   assert.doesNotMatch(text, /secrets\.|GITHUB_TOKEN|github\.token/u);
   assert.match(text, /permissions:\n#\s+contents: read/u, 'the header does not state the one permission needed');
+});
+
+// 1.1.1 passed the flags in AGSC_ACTION_ARGS. The engine refuses an AGSC_ name it does
+// not know (AGSC-01-37), so the action ended with exit 2 in every repository. Reading the
+// file did not show it, so this test runs the step itself, with the step's own variables.
+test('action.yml: the ci step runs, passes its flags on and reports the exit code', { skip: BASH ? false : 'no bash here' }, () => {
+  const ci = parse('action.yml').runs.steps.find((s) => s.id === 'ci');
+  const work = nodeFs.mkdtempSync(path.join(os.tmpdir(), 'agsc-action-'));
+  try {
+    const bundle = path.join(work, 'bundle');
+    nodeFs.cpSync(path.join(ROOT, 'tests', 'fixtures', 'minimal'), bundle, { recursive: true });
+    const output = path.join(work, 'output');
+    const step = (args) => {
+      nodeFs.writeFileSync(output, '');
+      const env = Object.fromEntries(Object.entries(process.env).filter(([name]) => !name.startsWith('AGSC_')));
+      Object.assign(env, { GITHUB_ACTION_PATH: ROOT, GITHUB_OUTPUT: output, SOURCE_DATE_EPOCH: '1767225600' });
+      for (const [name, value] of Object.entries(ci.env)) {
+        env[name] = String(value).replace('${{ inputs.args }}', args);
+        assert.doesNotMatch(env[name], /\$\{\{/u, `${name} holds an expression this test does not fill in`);
+      }
+      const run = spawnSync('bash', ['-c', ci.run], { cwd: bundle, env, encoding: 'utf8' });
+      return { ...run, reported: nodeFs.readFileSync(output, 'utf8') };
+    };
+    const plain = step('');
+    assert.strictEqual(plain.status, 0, plain.stdout + plain.stderr);
+    assert.match(plain.reported, /^exit-code=0$/mu);
+    const flags = step('--level 1 --json');
+    assert.strictEqual(flags.status, 0, flags.stdout + flags.stderr);
+    assert.doesNotThrow(() => JSON.parse(flags.stdout), 'the flags reached agsc ci: --json prints one JSON document');
+    const wrong = step('--no-such-flag');
+    assert.strictEqual(wrong.status, 2, 'a usage error keeps its exit code');
+    assert.match(wrong.reported, /^exit-code=2$/mu);
+  } finally {
+    nodeFs.rmSync(work, { recursive: true, force: true });
+  }
 });
 
 test('.pre-commit-hooks.yaml: one hook, lint on commit, over the whole Bundle', () => {

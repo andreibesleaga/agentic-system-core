@@ -279,6 +279,9 @@ test('every leg packs both packages and installs the two tarballs together, then
     }
     // Each command must print the packed version, not merely exit 0.
     assert.strictEqual((run.match(/= "agsc \$version"/gu) || []).length, 4, 'all four print "agsc <version>"');
+    // This install has no lock file, so it gets the newest dependencies the ranges allow, as
+    // a user's does. In 1.1.1 those broke three SPARQL vectors while every locked run passed.
+    assert.match(run, /node "\$dest\/install\/node_modules\/agentic-system-core\/bin\/agsc\.js" conform --level 3\n?$/u, 'the packed install runs the vectors');
   }
 });
 

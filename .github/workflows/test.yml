@@ -189,6 +189,11 @@ jobs:
           test "$(npx --no-install agentic-system-core --version | tr -d '\r')" = "agsc $version"
           test "$(npx --no-install agsc-cli --version | tr -d '\r')" = "agsc $version"
           test "$(node node_modules/agsc-cli/bin/agsc.js --version | tr -d '\r')" = "agsc $version"
+          # No lock file here: these are the newest dependencies the ranges allow, as in a
+          # user's install. The vectors run on them.
+          cp -r "$GITHUB_WORKSPACE/tests/fixtures/minimal" "$dest/bundle"
+          cd "$dest/bundle"
+          SOURCE_DATE_EPOCH=1767225600 node "$dest/install/node_modules/agentic-system-core/bin/agsc.js" conform --level 3
       - name: the release lane's own checks
         run: node tools/release --json
       - name: public means clean (the whole tree, not only what ships)
