@@ -11,6 +11,28 @@ project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.1.2] - 2026-12-30
+
+A package-only patch. **Specification `1.1.0` is unchanged**: no rule changes, and a Bundle builds and
+exports to the same files as with package 1.1.1.
+
+### Fixed
+
+- **The GitHub Action runs.** `action.yml` passed its `args` input in an environment variable named
+  `AGSC_ACTION_ARGS`. The engine refuses an `AGSC_` name it does not know (AGSC-01-37), so the action
+  ended with `AGSC-E004` and exit code 2 in every repository. The variable is now `ACTION_ARGS`. If you use
+  the action at `v1.1.1` or earlier, change the reference to `v1.1.2`; the inputs and outputs are the same.
+- **A fresh install answers every SPARQL query.** The package pinned `@traqula/parser-sparql-1-1` at 1.4.0,
+  whose own dependencies accept newer versions. Since those were published, an install without this
+  repository's lock file mixed 1.4.0 with 1.8.0, and some valid queries were refused: three vectors of
+  `agsc conform --level 3` failed (graph-0046, lint-0059, lint-0063). The parser is now 1.8.0, and the same
+  install passes all of them.
+
+### Changed
+
+- The packed-install step of both workflows also runs `agsc conform --level 3`. That install has no lock
+  file, so it meets the same dependency versions as a user's install. A new test runs the action's own step.
+
 ### Security
 
 - `hono` 4.13.16 → 4.13.28 in `package-lock.json`, for GHSA-fchq-xxfc-3c5m (low, before 4.13.26). The
@@ -19,6 +41,8 @@ project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Development tools only: `semver` 7.8.5 → 7.8.6 through `overrides`, for GHSA-rfgr-cjwv-66j6
   (7.0.0 to 7.8.5, fixed in 7.8.6). dependency-cruiser and the linters reach it; the published
   package does not contain it.
+- Development tools only: `minimatch` 11.0.10 → 11.0.25 through `overrides`, for GHSA-p9q2-3w37-w9wr
+  (moderate, before 11.0.25). The linters reach it; the published package does not contain it.
 - The dated list `tests/arch/audit-exceptions.json` is now empty: GitHub withdrew GHSA-fc5q-39xc-vjpf
   (`picomatch`) on 18 November 2026, so its entry no longer covered anything.
 

@@ -13,7 +13,7 @@
 #       steps:
 #         - uses: actions/checkout@<sha>
 #           with: { fetch-depth: 0 }  # the ledger and the content version read history
-#         - uses: andreibesleaga/agentic-system-core@v1.1.1   # the package tag, or its full commit SHA
+#         - uses: andreibesleaga/agentic-system-core@v1.1.2   # the package tag, or its full commit SHA
 #
 # Least privilege: the action reads the checked-out repository, installs the
 # engine's pinned runtime dependencies (`npm ci --omit=dev --ignore-scripts`, from
@@ -64,12 +64,13 @@ runs:
       name: agsc ci
       shell: bash
       working-directory: ${{ inputs.working-directory }}
+      # No AGSC_ prefix here: the engine refuses an AGSC_ name it does not know (AGSC-01-37).
       env:
-        AGSC_ACTION_ARGS: ${{ inputs.args }}
+        ACTION_ARGS: ${{ inputs.args }}
       run: |
         set +e
         # shellcheck disable=SC2086 # the flags are split on purpose
-        node "$GITHUB_ACTION_PATH/bin/agsc.js" ci $AGSC_ACTION_ARGS
+        node "$GITHUB_ACTION_PATH/bin/agsc.js" ci $ACTION_ARGS
         code=$?
         echo "exit-code=$code" >> "$GITHUB_OUTPUT"
         exit "$code"

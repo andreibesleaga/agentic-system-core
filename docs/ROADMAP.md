@@ -110,6 +110,14 @@ limits, including the two in which keyword search or the pages did as well or be
 A patch adds no rule and changes no built file; the [change log](../CHANGELOG.md) names
 each change to what `import` writes.
 
+## What 1.1.2 does
+
+*Written 30 December 2026.* 1.1.2 is a patch with two corrections. The GitHub Action works:
+in 1.1.0 and 1.1.1 it stopped with a configuration error in every repository. A fresh
+`npm install` runs every SPARQL query again, which it did not after newer versions of the
+query parser's own dependencies were published. A patch adds no rule and changes no built
+file.
+
 ## What comes next
 
 *Written 28 November 2026.* The next feature version is planned for the first quarter of
