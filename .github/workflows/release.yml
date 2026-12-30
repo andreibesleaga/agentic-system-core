@@ -121,9 +121,8 @@ jobs:
           # No lock file here: these are the newest dependencies the ranges allow, as in a
           # user's install. The vectors run on them.
           cp -r "$GITHUB_WORKSPACE/tests/fixtures/minimal" "$dest/bundle"
-          cp -r node_modules package.json "$dest/bundle/"
           cd "$dest/bundle"
-          SOURCE_DATE_EPOCH=1767225600 npx --no-install agsc conform --level 3
+          SOURCE_DATE_EPOCH=1767225600 node "$dest/install/node_modules/agentic-system-core/bin/agsc.js" conform --level 3
       - name: the release lane's own checks
         run: node tools/release --json
       - name: public means clean (the whole tree, not only what ships)
