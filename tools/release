@@ -23,11 +23,13 @@
 //      the current one: greater is a bump, equal is a release of the version the
 //      tree already carries (nothing to write), smaller is refused; `--apply`
 //      writes a bump into both files and adds the changelog heading.
-// 1c. EVERY OTHER COPY OF THE VERSION. The citation file, the Claude Code plugin and
-//      its marketplace entry, the agent skill and its plugin copy, and the manifest
-//      of the Claude Desktop bundle (`.mcpb`) each state the package version once;
-//      each must equal `package.json#version`, and `--apply` writes it (and the
-//      release date into `CITATION.cff`). A file that is absent is not checked.
+// 1c. EVERY OTHER COPY OF THE VERSION. The citation file, the install line of the
+//      Claude Code plugin's README, the agent skill and its plugin copy, and the
+//      manifest of the Claude Desktop bundle (`.mcpb`) each state the package version
+//      once; each must equal `package.json#version`, and `--apply` writes it (and the
+//      release date into `CITATION.cff`). A file that is absent is not checked. The
+//      plugin itself has its own version: raise it in `plugin.json` and
+//      `marketplace.json` when a file of the plugin changes, a release included.
 //   2. THE CHANGELOG SECTION. `CHANGELOG.md` must carry `## [Unreleased]`, and
 //      either something under it or a section already naming the version in
 //      `package.json`; the release must have — or, under `--apply`, gain — a
@@ -89,11 +91,10 @@ const SERVER_JSON = 'server.json';
  * date instead). Each pattern matches one line of its file.
  */
 const VERSION_SITES = Object.freeze([
-  ['.claude-plugin/marketplace.json', /"version": "([^"]+)"/u],
   ['.github/mcpb/manifest.json', /"version": "([^"]+)"/u],
   ['CITATION.cff', /^version: (\S+)$/mu],
   ['CITATION.cff', /^date-released: (\S+)$/mu, 'date'],
-  ['plugins/agentic-system-core/.claude-plugin/plugin.json', /"version": "([^"]+)"/u],
+  ['plugins/agentic-system-core/README.md', /^npm install -g agentic-system-core@(\S+)$/mu],
   ['plugins/agentic-system-core/skills/agentic-system-core/SKILL.md', /^ {2}version: "([^"]+)"$/mu],
   ['skills/agentic-system-core/SKILL.md', /^ {2}version: "([^"]+)"$/mu],
 ]);

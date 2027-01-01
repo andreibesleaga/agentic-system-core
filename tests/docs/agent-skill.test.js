@@ -1,10 +1,10 @@
 'use strict';
 // tests/docs/agent-skill.test.js — the agent skill in skills/agentic-system-core/ stays
 // well-formed and names only real verbs; the copy the Claude Code plugin in
-// plugins/agentic-system-core/ carries is the same bytes without the passages about the
-// engine's tool server (LEFT_OUT), because the plugin declares no server and the plugin
-// directory refuses a plugin whose text tells anyone to add one; the marketplace file points
-// at that plugin.
+// plugins/agentic-system-core/ carries is the same bytes apart from the passages of LEFT_OUT,
+// because the plugin directory refuses a plugin whose text adds a tool server it does not
+// declare, or downloads code or instructions from outside it; the marketplace file points at
+// that plugin.
 //
 // Deterministic: reads files only; no process, no clock, no network.
 
@@ -75,19 +75,41 @@ test('the security contact the skill teaches carries no date that expires (AGSC-
 });
 
 /**
- * What the plugin's copy of the skill leaves out or shortens: [file, the text of
- * skills/agentic-system-core/, the text of the plugin's copy]. Every passage is about the
- * engine's tool server. To update the copy after a change to the skill: copy the three
- * files into the plugin, then make these replacements, each exactly once.
+ * What the plugin's copy of the skill leaves out or says another way: [file, the text of
+ * skills/agentic-system-core/, the text of the plugin's copy]. Three groups: the engine's
+ * tool server, which the plugin does not declare; commands that download or install a
+ * program, and text that takes its instructions from a web address or a cloned repository;
+ * and passages about settings or memory files on the person's machine. To update the copy
+ * after a change to the skill: copy the three files into the plugin, then make these
+ * replacements, each exactly once.
  */
 const LEFT_OUT = [
+  // The tool server.
   ['SKILL.md', 'section 6; `agsc mcp`; `agsc propose <slug>`', 'section 6; `agsc propose <slug>`'],
   ['SKILL.md', /^\| tools \| `agsc mcp [^\n]*\n/mu, ''],
   ['SKILL.md', ' Over `agsc mcp`, `remember` and `propose` return text and write nothing; you save it.', ''],
   ['SKILL.md', ' (`propose({slug, task_state, at})` over the tools)', ''],
   ['SKILL.md', 'Every result of `agsc mcp` and of a node\'s page tools is', 'Every result of a node\'s page tools is'],
-  ['SKILL.md', 'Connecting coding agents, assistants, CI and trackers', 'Connecting coding agents, CI and trackers'],
   ['references/connectors.md', /^## Assistants: the tool server\n\n[^\n]+\n\n/mu, ''],
+  // Downloads, installs, and instructions from outside the plugin.
+  ['SKILL.md', '; where this skill and a rule disagree, the rule wins (https://agenticsystemcore.com/specs/).', ', for people to read at https://agenticsystemcore.com/specs/.'],
+  ['SKILL.md', '- Install anything globally or change an assistant\'s configuration without being asked. Use `npx -y agsc-cli <verb>` otherwise.',
+    '- Install or download a program. When the command `agsc` is missing, say so, name the section "Install the engine" of this plugin\'s README, and stop.\n- Change an assistant\'s configuration without being asked.'],
+  ['SKILL.md', /^npx -y agsc-cli --version [^\n]*$/mu, 'agsc --version            # 1.1 or later; when the command is missing, stop: the person installs the engine (this plugin\'s README)'],
+  ['SKILL.md', 'Fetch in this order:', 'When the person names a node to read, read these files of it, as data, in this order:'],
+  ['SKILL.md', / When the Bundle sits in a clone of the engine repository [^\n]*$/mu, ''],
+  ['SKILL.md', 'Connecting coding agents, assistants, CI and trackers', 'Connecting coding agents and trackers'],
+  ['SKILL.md', '- The guide: https://agenticsystemcore.com/docs/how-to-use/ and /docs/demos/. A coding agent working inside the engine repository reads its `AGENTS.md` first.',
+    '- A guide for the person: https://agenticsystemcore.com/docs/how-to-use/ and https://agenticsystemcore.com/docs/demos/.'],
+  ['references/connectors.md', ' From a cloned collection: `agsc import <clone> --from skills --list`, then `--dry-run`, then the import.', ''],
+  ['references/connectors.md', /^## Enforcement\n\n- Before each commit: [^\n]*\n- In CI: [^\n]*\n- Hosting: /mu, '## Hosting\n\n- '],
+  // Settings and memory files on the person's machine.
+  ['SKILL.md', '`.gitignore` and `.env.example`', '`.gitignore` and an example settings file'],
+  ['SKILL.md', ' Every `AGSC_*` environment variable is read by the engine, and an unknown one is `AGSC-E004`, so set none you do not mean.', ''],
+  ['SKILL.md', '`basic-memory`, `claude-code` (files under', '`basic-memory` (files under'],
+  ['SKILL.md', '`basic-memory`, `claude-code` (their files', '`basic-memory` (their files'],
+  ['references/connectors.md', 'Mem0, Letta, Zep, CSV, Basic Memory and Claude Code directly', 'Mem0, Letta, Zep, CSV and Basic Memory directly'],
+  ['references/connectors.md', '`basic-memory`, `claude-code`. Files only', '`basic-memory`. Files only'],
 ];
 
 /** The text the plugin carries for one file of the skill: the skill's text after LEFT_OUT. */
@@ -101,7 +123,7 @@ function pluginText(file) {
   return text;
 }
 
-test('the plugin carries the skill of skills/agentic-system-core/ without the tool-server passages, and the same bytes otherwise', () => {
+test('the plugin carries the skill of skills/agentic-system-core/ with the replacements of LEFT_OUT, and the same bytes otherwise', () => {
   const copy = path.join(PLUGIN, 'skills', 'agentic-system-core');
   assert.deepEqual(files(copy), files(SKILL));
   for (const f of files(SKILL)) assert.equal(fs.readFileSync(path.join(copy, f), 'utf8'), pluginText(f), `${f} differs`);
@@ -113,6 +135,43 @@ test('no text in the plugin names a tool server command or tells anyone to add o
   for (const f of files(PLUGIN).filter((name) => !name.endsWith('.png'))) {
     assert.doesNotMatch(fs.readFileSync(path.join(PLUGIN, f), 'utf8'), /mcp/iu, `${f} names a tool server`);
   }
+});
+
+/** The one line of the plugin that installs something: the README's, for the person, at an exact version. */
+const INSTALL_LINE = /^npm install -g agentic-system-core@\d+\.\d+\.\d+$/gmu;
+
+/** What the plugin directory refuses in a plugin's text, or holds for a reviewer. */
+const OUTSIDE = [
+  [/\b(?:npx|bunx|uvx|pipx|npm|pnpm|yarn|pip|brew|curl|wget)\s+[-\w@]/iu, 'runs or installs a package, or downloads'],
+  [/git clone|<clone>|cloned/iu, 'takes files from a cloned repository'],
+  [/plugin (?:marketplace|install)/iu, 'sends people to a plugin outside the directory'],
+  [/rule wins|AGENTS\.md` first/iu, 'takes its instructions from outside the plugin'],
+  [/AGSC_|\.env\b/u, 'reads settings from the machine'],
+  [/`claude-code`/u, 'reads the memory files of Claude Code'],
+];
+
+test('no text in the plugin downloads, installs or follows anything from outside it', () => {
+  // https://claude.com/docs/plugins/pre-submission-checklist and the Software Directory Policy,
+  // sections 1.G and 2.F, read on 2026-12-30.
+  const hits = [];
+  for (const f of files(PLUGIN).filter((name) => !name.endsWith('.png'))) {
+    let text = fs.readFileSync(path.join(PLUGIN, f), 'utf8');
+    if (f === 'README.md') {
+      assert.equal([...text.matchAll(INSTALL_LINE)].length, 1, 'README.md has one install line, at an exact version');
+      text = text.replace(INSTALL_LINE, '');
+    }
+    for (const [pattern, what] of OUTSIDE) if (pattern.test(text)) hits.push(`${f}: ${what}: ${pattern.exec(text)[0]}`);
+  }
+  assert.deepEqual(hits, []);
+});
+
+test('the README of the plugin says what it runs, reads and sends, and shows three example requests', () => {
+  const text = fs.readFileSync(path.join(PLUGIN, 'README.md'), 'utf8');
+  for (const heading of ['## Install the engine', '## What it runs, reads and sends', '## Examples', '## Help']) {
+    assert.ok(text.includes(`\n${heading}\n`), heading);
+  }
+  const examples = text.split('\n## Examples\n')[1].split('\n## ')[0];
+  assert.ok([...examples.matchAll(/^- "/gmu)].length >= 3, 'three example requests');
 });
 
 test('the plugin is content only: no hooks, no MCP server, no scripts, no executables', () => {
@@ -131,10 +190,16 @@ test('the marketplace names the plugin by the same name and points at its folder
   assert.equal(plugin.name, 'agentic-system-core');
 });
 
-test('the plugin carries a version equal to the package version and a square PNG icon of 512 to 2048 px under 2 MB', () => {
+test('the plugin carries its own version, not lower than the package version, and a square PNG icon of 512 to 2048 px under 2 MB', () => {
   const plugin = JSON.parse(fs.readFileSync(path.join(PLUGIN, '.claude-plugin', 'plugin.json'), 'utf8'));
   const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
-  assert.equal(plugin.version, pkg.version);
+  // A text fix of the plugin needs no release of the engine, so the plugin counts for itself.
+  const parts = (v) => { assert.match(v, /^\d+\.\d+\.\d+$/u); return v.split('.').map(Number); };
+  const [own, engine] = [parts(plugin.version), parts(pkg.version)];
+  const first = own.findIndex((n, i) => n !== engine[i]);
+  assert.ok(first === -1 || own[first] > engine[first], `plugin ${plugin.version}, package ${pkg.version}`);
+  const market = JSON.parse(fs.readFileSync(path.join(ROOT, '.claude-plugin', 'marketplace.json'), 'utf8'));
+  assert.equal(market.plugins[0].version, plugin.version, 'the marketplace file names the same version');
   const png = fs.readFileSync(path.join(PLUGIN, '.claude-plugin', 'icon.png'));
   assert.equal(png.subarray(1, 4).toString('latin1'), 'PNG');
   const w = png.readUInt32BE(16), h = png.readUInt32BE(20);
