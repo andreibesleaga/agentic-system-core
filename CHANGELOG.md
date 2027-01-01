@@ -11,6 +11,14 @@ project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+
+- **The Claude plugin is text only in what it asks for** (plugin 1.1.3; the package is unchanged). Its copy of the
+  skill no longer downloads or installs the engine, follows a web address or a cloned repository for instructions, or
+  names settings and memory files on the person's machine. Its README says what Claude runs, reads and writes, how
+  to install the engine, and gives three example requests. The skill in `skills/` is unchanged.
+- The plugin has its own version, so a fix of its text needs no release of the package.
+
 ## [1.1.2] - 2026-12-30
 
 A package-only patch. **Specification `1.1.0` is unchanged**: no rule changes, and a Bundle builds and
