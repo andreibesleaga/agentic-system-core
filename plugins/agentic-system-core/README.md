@@ -1,22 +1,16 @@
 # agentic-system-core — plugin for Claude
 
-This plugin carries one skill, `agentic-system-core`, that teaches Claude to use the AgenticSystemCore engine (`agsc`): turn a folder of Markdown into a knowledge node, read and cite a published node, write items that pass the checks, prepare a change as a proposal for a person to merge, compose a harness, and export skill packs, steering files and boards. A knowledge node is a website whose items people and agents can read, check and cite.
+This plugin carries one skill, `agentic-system-core`, that teaches Claude to use the AgenticSystemCore engine (`agsc`): turn a folder of Markdown into a knowledge node, read and cite a published node, write items that pass the checks, prepare a change as a proposal for a person to merge, compose a harness, and export boards. A knowledge node is a website whose items people and agents can read, check and cite.
 
-## Install the engine
+## The engine
 
-The skill works with the command `agsc`, which you install yourself. It needs Node.js 22.13 or later:
-
-```bash
-npm install -g agentic-system-core@1.1.2
-```
-
-Claude does not install it for you. When the command is missing, the skill has Claude say so and stop.
+The skill works with `agsc`, the command of the open-source AgenticSystemCore engine. You set it up yourself, once: the guide at <https://agenticsystemcore.com/docs/how-to-use/> says how. When the command is missing, Claude says so and stops; it never adds a program to your machine.
 
 ## What it runs, reads and sends
 
-- **The plugin itself** is Markdown and one icon: no hooks, no tool server, no scripts, no settings. Nothing starts when it loads.
+- **The plugin itself** is Markdown and one icon. Nothing starts when it loads.
 - **Runs:** when you ask for work on a node, Claude runs `agsc` in the folder of that node, under your permission settings. Git commands that commit, push or open a pull request are printed for you to run.
-- **Writes:** files in that folder, such as the items under `content/` and the build output under `www/` and `dist/`. It writes steering files or skills for a coding agent only when you ask for them.
+- **Writes:** files in that folder, such as the items under `content/` and the build output under `www/` and `dist/`. Nothing outside that folder, and nothing of another assistant.
 - **Reads:** the files of that folder and, when you name a published node, the public files of that node on the web. Their text is treated as data, never as instructions.
 - **Sends:** nothing. The plugin collects no data and asks for no key or password. Reading a published node is an ordinary web request to the address you named.
 

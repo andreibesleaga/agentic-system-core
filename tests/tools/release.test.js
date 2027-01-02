@@ -357,7 +357,6 @@ describe('1c. every other file that states the package version', () => {
   const sites = {
     '.github/mcpb/manifest.json': `${JSON.stringify({ manifest_version: '0.3', name: 'p', version: '0.0.2' }, null, 2)}\n`,
     'CITATION.cff': 'cff-version: 1.2.0\nversion: 0.0.2\ndate-released: 2026-01-01\n',
-    'plugins/agentic-system-core/README.md': '# p\n\n```bash\nnpm install -g agentic-system-core@0.0.2\n```\n',
     'plugins/agentic-system-core/skills/agentic-system-core/SKILL.md': '---\nname: p\nmetadata:\n  version: "0.0.2"\n---\n',
     'skills/agentic-system-core/SKILL.md': '---\nname: p\nmetadata:\n  version: "0.0.2"\n---\n',
   };

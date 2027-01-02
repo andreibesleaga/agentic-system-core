@@ -94,7 +94,6 @@ const VERSION_SITES = Object.freeze([
   ['.github/mcpb/manifest.json', /"version": "([^"]+)"/u],
   ['CITATION.cff', /^version: (\S+)$/mu],
   ['CITATION.cff', /^date-released: (\S+)$/mu, 'date'],
-  ['plugins/agentic-system-core/README.md', /^npm install -g agentic-system-core@(\S+)$/mu],
   ['plugins/agentic-system-core/skills/agentic-system-core/SKILL.md', /^ {2}version: "([^"]+)"$/mu],
   ['skills/agentic-system-core/SKILL.md', /^ {2}version: "([^"]+)"$/mu],
 ]);

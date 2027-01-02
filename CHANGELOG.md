@@ -13,10 +13,11 @@ project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
-- **The Claude plugin is text only in what it asks for** (plugin 1.1.3; the package is unchanged). Its copy of the
-  skill no longer downloads or installs the engine, follows a web address or a cloned repository for instructions, or
-  names settings and memory files on the person's machine. Its README says what Claude runs, reads and writes, how
-  to install the engine, and gives three example requests. The skill in `skills/` is unchanged.
+- **The Claude plugin asks for less** (plugin 1.1.3 and 1.1.4; the package is unchanged). Its copy of the skill keeps
+  the core work: build, check, read, cite, propose, compose and export. It no longer downloads or installs the engine,
+  follows a web address or a cloned repository for instructions, names settings and memory files on the person's
+  machine, writes steering files or skills for another assistant, or starts agent lanes and `agsc run`. Its README says
+  what Claude runs, reads and writes, and gives three example requests. The skill in `skills/` is unchanged.
 - The plugin has its own version, so a fix of its text needs no release of the package.
 
 ## [1.1.2] - 2026-12-30
