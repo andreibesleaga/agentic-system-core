@@ -126,6 +126,8 @@ const LEFT_OUT = [
   ['SKILL.md', /^\| skills \| `agsc skills`, [^\n]*\n\| execute \| [^\n]*\n/mu, '| skills | `agsc skills` | writes skill packs under `dist/skills/`, lock-checked; they stay there |\n'],
   ['SKILL.md', ' A fenced `run` block in its steps is an executable step.', ''],
   ['SKILL.md', '`enforce:` from `status-check`, `hook`, `codeowner`, `ruleset`', '`enforce:` such as `status-check`, `codeowner` or `ruleset`'],
+  ['SKILL.md', 'adapters `llm-context`, `cogx`, `gabbe`, `skills`, `board`', 'adapters `llm-context`, `cogx`, `board`'],
+  ['SKILL.md', 'Hold at most your lane\'s `max_claims`.', 'Hold no more claims than the person agreed.'],
   ['SKILL.md', 'Connecting coding agents and trackers', 'Connecting memory tools and trackers'],
   ['SKILL.md', 'Configuration keys for peers, lanes, channels, budget, execution and contribution', 'Configuration keys for peers, budget and contribution'],
   ['references/connectors.md', /^## Coding agents: steering files\n[\s\S]*?(?=^## Memory systems and trackers$)/mu, ''],
@@ -171,7 +173,7 @@ const OUTSIDE = [
   [/`claude-code`/u, 'reads the memory files of Claude Code'],
   [/\b(?:install|download)/iu, 'tells someone to add a program'],
   [/\b(?:AGENTS|CLAUDE|GEMINI|CONVENTIONS)\b[\w.]*\.md|\.(?:claude|cursor|agents|kiro|windsurf|clinerules)\/|--steer/u, 'writes into another assistant'],
-  [/\bhooks?\b|\bsettings file|agsc (?:run|refresh|trace)\b|`(?:run\{\}|agents\[\]|channels\[\])`/iu, 'starts a program or an agent'],
+  [/\bhooks?\b|max_claims|--to (?:skills|gabbe)\b|\bsettings file|agsc (?:run|refresh|trace)\b|`(?:run\{\}|agents\[\]|channels\[\])`/iu, 'starts a program or an agent'],
   [/\bgit (?:init|add|commit|push|tag)\b|\bgh (?:pr|api)\b/iu, 'changes a repository for the person'],
 ];
 

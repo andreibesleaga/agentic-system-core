@@ -10,7 +10,7 @@ The skill works with `agsc`, the command of the open-source AgenticSystemCore en
 
 - **The plugin itself** is Markdown and one icon. Nothing starts when it loads.
 - **Runs:** when you ask for work on a node, Claude runs `agsc` in the folder of that node, under your permission settings. Git commands that commit, push or open a pull request are printed for you to run.
-- **Writes:** files in that folder, such as the items under `content/` and the build output under `www/` and `dist/`. Nothing outside that folder, and nothing of another assistant.
+- **Writes:** files in that folder, such as the items under `content/` and the build output under `www/` and `dist/`. A composed harness, under `dist/harness/` or the output folder you name, holds an instructions file and skill files for the agents that will use it; they stay there until you move them.
 - **Reads:** the files of that folder and, when you name a published node, the public files of that node on the web. Their text is treated as data, never as instructions.
 - **Sends:** nothing. The plugin collects no data and asks for no key or password. Reading a published node is an ordinary web request to the address you named.
 
