@@ -1,0 +1,63 @@
+# Moves the MCP Registry entry of this package to the version in server.json.
+#
+#   Trigger    by hand only (workflow_dispatch), from `main`, after npm shows the
+#              version: GitHub, Actions, "mcp-registry", Run workflow; or
+#              `gh workflow run mcp-registry.yml`.
+#   Secrets    none. The registry accepts the run's own GitHub identity (OIDC):
+#              a run in this repository may publish the names under
+#              io.github.andreibesleaga/. Hence `id-token: write`, on this job only.
+#   Publisher  the registry's own `mcp-publisher`, at an exact version, refused
+#              unless its SHA-256 is the one recorded below.
+#   Again      safe to repeat: it stops, green, when the registry already shows the version.
+
+name: mcp-registry
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    name: publish server.json to the MCP Registry
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: fetch mcp-publisher 1.8.21 and verify its checksum before it runs
+        shell: bash
+        run: |
+          set -euo pipefail
+          url="https://github.com/modelcontextprotocol/registry/releases/download/v1.8.21/mcp-publisher_linux_amd64.tar.gz"
+          sha="ca2e5b24e8fc2718be4bb58ab086b39b7d60c79840c24b2057bc3f36d6ab2a59"
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/p.tar.gz" "$url"
+          echo "$sha  $RUNNER_TEMP/p.tar.gz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/p.tar.gz" -C "$RUNNER_TEMP" mcp-publisher
+      - name: publish, unless the registry already shows this version
+        shell: bash
+        run: |
+          set -euo pipefail
+          name="$(jq -r .name server.json)"
+          version="$(jq -r .version server.json)"
+          latest() {
+            curl -fsS --retry 3 "https://registry.modelcontextprotocol.io/v0.1/servers?search=$name" |
+              jq -r --arg n "$name" '.servers[] | select(.server.name == $n and ._meta["io.modelcontextprotocol.registry/official"].isLatest) | .server.version'
+          }
+          if [ "$(latest)" = "$version" ]; then echo "the registry already shows $name $version"; exit 0; fi
+          "$RUNNER_TEMP/mcp-publisher" validate server.json
+          "$RUNNER_TEMP/mcp-publisher" login github-oidc
+          "$RUNNER_TEMP/mcp-publisher" publish server.json
+          for _ in 1 2 3 4 5 6; do
+            now="$(latest)"
+            if [ "$now" = "$version" ]; then echo "the registry shows $name $version"; exit 0; fi
+            sleep 10
+          done
+          echo "the registry still shows $now, not $version"
+          exit 1
