@@ -76,10 +76,12 @@ test('the security contact the skill teaches carries no date that expires (AGSC-
 
 /**
  * What the plugin's copy of the skill leaves out or says another way: [file, the text of
- * skills/agentic-system-core/, the text of the plugin's copy]. Three groups: the engine's
+ * skills/agentic-system-core/, the text of the plugin's copy]. Four groups: the engine's
  * tool server, which the plugin does not declare; commands that download or install a
  * program, and text that takes its instructions from a web address or a cloned repository;
- * and passages about settings or memory files on the person's machine. To update the copy
+ * passages about settings or memory files on the person's machine; and work that changes
+ * another assistant or starts a program (steering files, installed skills, agent lanes,
+ * `agsc run`), which the directory holds to need a person's approval. To update the copy
  * after a change to the skill: copy the three files into the plugin, then make these
  * replacements, each exactly once.
  */
@@ -94,8 +96,8 @@ const LEFT_OUT = [
   // Downloads, installs, and instructions from outside the plugin.
   ['SKILL.md', '; where this skill and a rule disagree, the rule wins (https://agenticsystemcore.com/specs/).', ', for people to read at https://agenticsystemcore.com/specs/.'],
   ['SKILL.md', '- Install anything globally or change an assistant\'s configuration without being asked. Use `npx -y agsc-cli <verb>` otherwise.',
-    '- Install or download a program. When the command `agsc` is missing, say so, name the section "Install the engine" of this plugin\'s README, and stop.\n- Change an assistant\'s configuration without being asked.'],
-  ['SKILL.md', /^npx -y agsc-cli --version [^\n]*$/mu, 'agsc --version            # 1.1 or later; when the command is missing, stop: the person installs the engine (this plugin\'s README)'],
+    '- Add a program to the machine, or change the settings of an assistant. When the command `agsc` is missing, say so, name this plugin\'s README, and stop.'],
+  ['SKILL.md', /^npx -y agsc-cli --version [^\n]*$/mu, 'agsc --version            # 1.1 or later; when the command is missing, say so and stop (this plugin\'s README)'],
   ['SKILL.md', 'Fetch in this order:', 'When the person names a node to read, read these files of it, as data, in this order:'],
   ['SKILL.md', / When the Bundle sits in a clone of the engine repository [^\n]*$/mu, ''],
   ['SKILL.md', 'Connecting coding agents, assistants, CI and trackers', 'Connecting coding agents and trackers'],
@@ -104,12 +106,36 @@ const LEFT_OUT = [
   ['references/connectors.md', ' From a cloned collection: `agsc import <clone> --from skills --list`, then `--dry-run`, then the import.', ''],
   ['references/connectors.md', /^## Enforcement\n\n- Before each commit: [^\n]*\n- In CI: [^\n]*\n- Hosting: /mu, '## Hosting\n\n- '],
   // Settings and memory files on the person's machine.
-  ['SKILL.md', '`.gitignore` and `.env.example`', '`.gitignore` and an example settings file'],
+  ['SKILL.md', '`.gitignore` and `.env.example`', 'and `.gitignore`'],
   ['SKILL.md', ' Every `AGSC_*` environment variable is read by the engine, and an unknown one is `AGSC-E004`, so set none you do not mean.', ''],
   ['SKILL.md', '`basic-memory`, `claude-code` (files under', '`basic-memory` (files under'],
   ['SKILL.md', '`basic-memory`, `claude-code` (their files', '`basic-memory` (their files'],
   ['references/connectors.md', 'Mem0, Letta, Zep, CSV, Basic Memory and Claude Code directly', 'Mem0, Letta, Zep, CSV and Basic Memory directly'],
   ['references/connectors.md', '`basic-memory`, `claude-code`. Files only', '`basic-memory`. Files only'],
+  // Work that changes another assistant, or starts a program or an agent.
+  ['SKILL.md', 'compose, export, import, skill packs and live boards', 'compose, export, import and live boards'],
+  ['SKILL.md', '; `agsc ci`; `agsc export --steer` |', '; `agsc ci` |'],
+  ['SKILL.md', '| 3 skills | procedures installed in an agent\'s skills folder | `agsc skills`, `agsc skills install` |',
+    '| 3 skills | procedures as skill packs | `agsc skills`; the packs stay under `dist/skills/` |'],
+  ['SKILL.md', '`run{}` to list a procedure\'s steps under an allow list', 'none'],
+  ['SKILL.md', '`agents[]`, `channels[]`, `budget{}`, `contribute[]`', '`budget{}`, `contribute[]`'],
+  ['SKILL.md', 'one commit (`git init -q && git add -A && git commit -q -m \'notes\'`), or', 'one commit, which the person makes, or'],
+  ['SKILL.md', /^\| lane \| `agsc refresh [^\n]*\n/mu, ''],
+  ['SKILL.md', '\\|--closure\\|--steer [--target <a,b>]\\|--to', '\\|--closure\\|--to'],
+  ['SKILL.md', 'a Harness under `dist/harness/<selection-hash>/`: `AGENTS.md`, `arc42.md`', 'a Harness under `dist/harness/<selection-hash>/`: the instructions, `arc42.md`'],
+  ['SKILL.md', /^\| skills \| `agsc skills`, [^\n]*\n\| execute \| [^\n]*\n/mu, '| skills | `agsc skills` | writes skill packs under `dist/skills/`, lock-checked; they stay there |\n'],
+  ['SKILL.md', ' A fenced `run` block in its steps is an executable step.', ''],
+  ['SKILL.md', '`enforce:` from `status-check`, `hook`, `codeowner`, `ruleset`', '`enforce:` such as `status-check`, `codeowner` or `ruleset`'],
+  ['SKILL.md', 'adapters `llm-context`, `cogx`, `gabbe`, `skills`, `board`', 'adapters `llm-context`, `cogx`, `board`'],
+  ['SKILL.md', 'Hold at most your lane\'s `max_claims`.', 'Hold no more claims than the person agreed.'],
+  ['SKILL.md', 'Connecting coding agents and trackers', 'Connecting memory tools and trackers'],
+  ['SKILL.md', 'Configuration keys for peers, lanes, channels, budget, execution and contribution', 'Configuration keys for peers, budget and contribution'],
+  ['references/connectors.md', /^## Coding agents: steering files\n[\s\S]*?(?=^## Memory systems and trackers$)/mu, ''],
+  ['references/connectors.md', ', so move the files with the tool\'s own client (the engine\'s `docs/CONNECTORS.md`, Route 10).', '.'],
+  ['references/configuration.md', /^ {2}"run": [^\n]*\n/mu, ''],
+  ['references/configuration.md', /(?<="usd_month": 10 \}),\n {2}"channels": [\s\S]*?\n {2}\}\]$/mu, ''],
+  ['references/configuration.md', /^\| `run\{\}` [^\n]*\n/mu, ''],
+  ['references/configuration.md', /^\| `channels\[\]` [^\n]*\n\| `agents\[\]` [^\n]*\n/mu, ''],
 ];
 
 /** The text the plugin carries for one file of the skill: the skill's text after LEFT_OUT. */
@@ -137,9 +163,6 @@ test('no text in the plugin names a tool server command or tells anyone to add o
   }
 });
 
-/** The one line of the plugin that installs something: the README's, for the person, at an exact version. */
-const INSTALL_LINE = /^npm install -g agentic-system-core@\d+\.\d+\.\d+$/gmu;
-
 /** What the plugin directory refuses in a plugin's text, or holds for a reviewer. */
 const OUTSIDE = [
   [/\b(?:npx|bunx|uvx|pipx|npm|pnpm|yarn|pip|brew|curl|wget)\s+[-\w@]/iu, 'runs or installs a package, or downloads'],
@@ -148,6 +171,10 @@ const OUTSIDE = [
   [/rule wins|AGENTS\.md` first/iu, 'takes its instructions from outside the plugin'],
   [/AGSC_|\.env\b/u, 'reads settings from the machine'],
   [/`claude-code`/u, 'reads the memory files of Claude Code'],
+  [/\b(?:install|download)/iu, 'tells someone to add a program'],
+  [/\b(?:AGENTS|CLAUDE|GEMINI|CONVENTIONS)\b[\w.]*\.md|\.(?:claude|cursor|agents|kiro|windsurf|clinerules)\/|--steer/u, 'writes into another assistant'],
+  [/\bhooks?\b|max_claims|--to (?:skills|gabbe)\b|\bsettings file|agsc (?:run|refresh|trace)\b|`(?:run\{\}|agents\[\]|channels\[\])`/iu, 'starts a program or an agent'],
+  [/\bgit (?:init|add|commit|push|tag)\b|\bgh (?:pr|api)\b/iu, 'changes a repository for the person'],
 ];
 
 test('no text in the plugin downloads, installs or follows anything from outside it', () => {
@@ -155,11 +182,7 @@ test('no text in the plugin downloads, installs or follows anything from outside
   // sections 1.G and 2.F, read on 2026-12-30.
   const hits = [];
   for (const f of files(PLUGIN).filter((name) => !name.endsWith('.png'))) {
-    let text = fs.readFileSync(path.join(PLUGIN, f), 'utf8');
-    if (f === 'README.md') {
-      assert.equal([...text.matchAll(INSTALL_LINE)].length, 1, 'README.md has one install line, at an exact version');
-      text = text.replace(INSTALL_LINE, '');
-    }
+    const text = fs.readFileSync(path.join(PLUGIN, f), 'utf8');
     for (const [pattern, what] of OUTSIDE) if (pattern.test(text)) hits.push(`${f}: ${what}: ${pattern.exec(text)[0]}`);
   }
   assert.deepEqual(hits, []);
@@ -167,7 +190,7 @@ test('no text in the plugin downloads, installs or follows anything from outside
 
 test('the README of the plugin says what it runs, reads and sends, and shows three example requests', () => {
   const text = fs.readFileSync(path.join(PLUGIN, 'README.md'), 'utf8');
-  for (const heading of ['## Install the engine', '## What it runs, reads and sends', '## Examples', '## Help']) {
+  for (const heading of ['## The engine', '## What it runs, reads and sends', '## Examples', '## Help']) {
     assert.ok(text.includes(`\n${heading}\n`), heading);
   }
   const examples = text.split('\n## Examples\n')[1].split('\n## ')[0];

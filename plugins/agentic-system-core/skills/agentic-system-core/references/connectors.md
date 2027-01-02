@@ -2,34 +2,10 @@
 
 Run each of these only when the person asks for that connection.
 
-## Coding agents: steering files
-
-`agsc export --steer --target <names>` writes one file per target under `dist/export/steer/`, the same bytes at each path. Copy it where the tool reads it.
-
-| Target | Path |
-|---|---|
-| `agents` | `AGENTS.md` (read by Codex, Cursor, GitHub Copilot, Claude Code) |
-| `claude` | `CLAUDE.md` |
-| `codex` | `AGENTS.override.md` (replaces `AGENTS.md` for Codex) |
-| `cursor` | `.cursor/rules/agsc.mdc` |
-| `copilot` | `.github/copilot-instructions.md` |
-| `gemini` | `GEMINI.md` |
-| `kiro` | `.kiro/steering/agsc.md` |
-| `windsurf` | `.windsurf/rules/agsc.md` |
-| `cline` | `.clinerules/agsc.md` |
-| `aider` | `CONVENTIONS.md` (start Aider with `--read CONVENTIONS.md`) |
-| `gabbe` | `GABBE/agents/AGENTS.md` |
-
-A steering file is context, not enforcement. A `CLAUDE.md` can keep the node's file separate with one line, `@.agsc/CLAUDE.md`.
-
-## Skills
-
-`agsc skills` then `agsc skills install .claude/skills` (or `.agents/skills`, `.github/skills`). To a collection: `agsc export --to skills --layout agentskills|claude-plugin|marketplace|cursor|windsurf`. Imported skills lose scripts, hooks and tool allow-lists, and every one arrives as a draft until a person publishes it. A SKOS thesaurus: `agsc import thesaurus.ttl --from skos` (drafts; every dropped statement is a warning). `agsc export --okf --manifest` adds a manifest of file digests that `import` checks.
-
 ## Memory systems and trackers
 
 - Cognee (and what it migrated from Mem0, Letta, LangMem, Zep): `agsc export --to cogx`; back with `agsc import <dir> --from cogx`.
-- Mem0, Letta, Zep, CSV and Basic Memory directly (from 1.1): `agsc export --to <tool>` writes the tool's own files under `dist/export/<tool>/`, and `agsc import <dir> --from <tool>` reads them back (this node's own records exactly, any other record as a draft). Tools: `mem0`, `letta`, `zep`, `csv`, `basic-memory`. Files only: the engine reaches no network, so move the files with the tool's own client (the engine's `docs/CONNECTORS.md`, Route 10).
+- Mem0, Letta, Zep, CSV and Basic Memory directly (from 1.1): `agsc export --to <tool>` writes the tool's own files under `dist/export/<tool>/`, and `agsc import <dir> --from <tool>` reads them back (this node's own records exactly, any other record as a draft). Tools: `mem0`, `letta`, `zep`, `csv`, `basic-memory`. Files only: the engine reaches no network.
 - One context file for a model: `agsc export --to llm-context`.
 - Trackers: `agsc import <dir> --from board --format <f> --dry-run`, then without `--dry-run`; out with `agsc export --to board --format <f>`. Formats: `agsc-board`, `github`, `gitlab`, `jira`, `trello`, `linear`, `asana`, `notion`, `obsidian-kanban`, `markdown`, `todotxt`. Every imported row is a draft until a person publishes it.
 - Diagrams: `agsc export --to mermaid`.
