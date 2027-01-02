@@ -11,6 +11,11 @@ project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- A workflow, started by hand after a release, moves the MCP Registry entry to the version in `server.json`, with no
+  stored token. The package is unchanged.
+
 ### Changed
 
 - **The Claude plugin asks for less** (plugin 1.1.3 and 1.1.4; the package is unchanged). Its copy of the skill keeps

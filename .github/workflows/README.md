@@ -1,6 +1,6 @@
-# `.github/workflows/` — the two automated lanes
+# `.github/workflows/` — the automated lanes
 
-**Summary.** Two GitHub Actions workflows. `test.yml` runs the whole test suite on
+**Summary.** Three GitHub Actions workflows. `test.yml` runs the whole test suite on
 every pull request, every push to `main` or a `release/` branch, and once a week, on Ubuntu, macOS and Windows with Node
 22.13.0, 24 and 26, with read-only permissions; on Ubuntu with Node 24 the suite runs
 measured, and fails below the coverage bar, and every leg installs the two packed
@@ -14,7 +14,9 @@ for a pre-release and `latest` for a final release, and attests each tarball it
 publishes. Beside the publish job it builds the Claude Desktop extension
 (`agentic-system-core-<version>.mcpb`, manifest `.github/mcpb/manifest.json`) with the
 official packer at an exact version, keeps it as a run artifact and writes its SHA-256 to
-the run summary. Every action is pinned to a commit hash.
+the run summary. `mcp-registry.yml` runs only by hand, after a release: it moves the MCP
+Registry entry to the version in `server.json`, signed in by the run's own GitHub identity,
+with no stored token. Every action is pinned to a commit hash.
 
 **Updates.** [`../dependabot.yml`](../dependabot.yml) asks Dependabot, once a month,
 for one grouped pull request with every update of the pinned actions and one with
@@ -35,7 +37,7 @@ node tools/release           # the same, with the maintainer's release steps pri
 Each file's header comment says what it runs, which secrets it needs (none) and why.
 
 **The workflow files are checked too.** A job of `test.yml` runs `actionlint` 1.7.12
-over both files — the release binary, refused unless its SHA-256 matches the value
+over every workflow file — the release binary, refused unless its SHA-256 matches the value
 recorded in the job. The same binary checks the workflows of the site, the patterns
 node and the Python package from one machine; [docs/ENGINEERING.md](../../docs/ENGINEERING.md)
 §5 lays out what each repository's workflow runs.
